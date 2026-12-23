@@ -3503,24 +3503,45 @@
                 </div>
 
                 <ul class="pr-stats">
-                    <li><b>10+</b><span>Installations</span></li>
-                    <li><b id="prStatStates">5</b><span>States</span></li>
-                    <li><b id="prStatCities">7</b><span>Cities</span></li>
+                    <li><b>100+</b><span>Installations</span></li>
+                    <li><b id="prStatStates">9</b><span>States</span></li>
+                    <li><b id="prStatCities">29</b><span>Cities</span></li>
                     <li><b>24&#215;7</b><span>Always open</span></li>
                 </ul>
 
-                <!-- Edit this list to change the map. data-x / data-y are the
-                     marker's base position in % of the map image. The values come
-                     from each city's real latitude/longitude run through the same
-                     projection that drew img/india-map.svg, so a kiosk stands on
-                     the actual city. Adding one by hand? Open the page with
-                     ?pins=tune and click the spot. -->
+                <!-- Edit this list to change the map. data-x / data-y are each
+                     city's marker position in % of the map image. To place a
+                     marker, open the page with ?pins=tune and click the map. -->
                 <ul class="pr-list" id="prLocations">
                     <li data-x="30.9" data-y="26.9"><b>Delhi</b><span>Delhi</span></li>
-                    <li data-x="43.7" data-y="32.5"><b>Uttar Pradesh</b><span>Noida, Lucknow</span></li>
+                    <li data-x="33.5" data-y="28.8"><b>Uttar Pradesh</b><span>Noida</span></li>
+                    <li data-x="43.7" data-y="32.5"><b>Uttar Pradesh</b><span>Lucknow</span></li>
+                    <li data-x="41.0" data-y="34.0"><b>Uttar Pradesh</b><span>Kanpur</span></li>
+                    <li data-x="53.0" data-y="35.5"><b>Uttar Pradesh</b><span>Varanasi</span></li>
+                    <li data-x="29.3" data-y="27.5"><b>Haryana</b><span>Gurugram</span></li>
+                    <li data-x="31.8" data-y="28.7"><b>Haryana</b><span>Faridabad</span></li>
+                    <li data-x="33.0" data-y="24.5"><b>Haryana</b><span>Panipat</span></li>
+                    <li data-x="31.5" data-y="23.0"><b>Haryana</b><span>Karnal</span></li>
+                    <li data-x="37.2" data-y="23.2"><b>Uttarakhand</b><span>Dehradun</span></li>
+                    <li data-x="40.7" data-y="26.2"><b>Uttarakhand</b><span>Haridwar</span></li>
+                    <li data-x="38.8" data-y="25.4"><b>Uttarakhand</b><span>Roorkee</span></li>
+                    <li data-x="25.0" data-y="21.8"><b>Punjab</b><span>Chandigarh</span></li>
+                    <li data-x="19.5" data-y="24.5"><b>Punjab</b><span>Ludhiana</span></li>
+                    <li data-x="13.0" data-y="20.3"><b>Punjab</b><span>Amritsar</span></li>
+                    <li data-x="16.5" data-y="22.3"><b>Punjab</b><span>Jalandhar</span></li>
                     <li data-x="31.6" data-y="43.9"><b>Madhya Pradesh</b><span>Bhopal</span></li>
-                    <li data-x="16.1" data-y="57.2"><b>Maharashtra</b><span>Mumbai, Thane</span></li>
-                    <li data-x="32.2" data-y="76.6"><b>Karnataka</b><span>Bangalore</span></li>
+                    <li data-x="24.0" data-y="48.0"><b>Madhya Pradesh</b><span>Indore</span></li>
+                    <li data-x="42.0" data-y="47.0"><b>Madhya Pradesh</b><span>Jabalpur</span></li>
+                    <li data-x="16.1" data-y="57.2"><b>Maharashtra</b><span>Mumbai</span></li>
+                    <li data-x="21.0" data-y="58.0"><b>Maharashtra</b><span>Pune</span></li>
+                    <li data-x="44.0" data-y="55.0"><b>Maharashtra</b><span>Nagpur</span></li>
+                    <li data-x="27.0" data-y="52.0"><b>Maharashtra</b><span>Nashik</span></li>
+                    <li data-x="32.2" data-y="76.6"><b>Karnataka</b><span>Bengaluru</span></li>
+                    <li data-x="27.8" data-y="82.0"><b>Karnataka</b><span>Mysuru</span></li>
+                    <li data-x="20.0" data-y="70.0"><b>Karnataka</b><span>Hubballi</span></li>
+                    <li data-x="48.0" data-y="51.0"><b>Chhattisgarh</b><span>Raipur</span></li>
+                    <li data-x="51.0" data-y="46.0"><b>Chhattisgarh</b><span>Bilaspur</span></li>
+                    <li data-x="44.0" data-y="49.0"><b>Chhattisgarh</b><span>Durg</span></li>
                 </ul>
             </div>
 
@@ -3543,21 +3564,20 @@
                     var places = Array.prototype.map.call(items, function (li) {
                         return {
                             state: li.querySelector("b").textContent.trim(),
-                            cities: li.querySelector("span").textContent.trim(),
+                            city: li.querySelector("span").textContent.trim(),
                             x: li.dataset.x,
                             y: li.dataset.y,
                         };
                     });
 
-                    // City count for the stats strip, derived from the list so it
-                    // can never drift from the pins.
-                    var cityTotal = places.reduce(function (n, p) {
-                        return n + p.cities.split(",").filter(function (s) { return s.trim(); }).length;
-                    }, 0);
+                    var stateTotal = places.reduce(function (states, p) {
+                        if (states.indexOf(p.state) === -1) states.push(p.state);
+                        return states;
+                    }, []).length;
                     var elStates = document.getElementById("prStatStates");
                     var elCities = document.getElementById("prStatCities");
-                    if (elStates) elStates.textContent = places.length;
-                    if (elCities) elCities.textContent = cityTotal;
+                    if (elStates) elStates.textContent = stateTotal;
+                    if (elCities) elCities.textContent = places.length;
 
                     var pins = [];
                     var chips = [];
@@ -3572,7 +3592,7 @@
                         pin.style.setProperty("--x", p.x + "%");
                         pin.style.setProperty("--y", p.y + "%");
                         pin.style.setProperty("--d", i * 0.12 + "s");
-                        pin.setAttribute("aria-label", "DOD kiosks in " + p.state + ": " + p.cities);
+                        pin.setAttribute("aria-label", "DOD Smart Health Kiosk in " + p.city + ", " + p.state);
                         pin.innerHTML = '<span class="pr-pin-ring"></span><span class="pr-pin-shadow"></span>' + MARK;
 
                         // Label text is set as text, never as markup.
@@ -3581,7 +3601,7 @@
                         var tb = document.createElement("b");
                         tb.textContent = p.state;
                         var ti = document.createElement("i");
-                        ti.textContent = p.cities;
+                        ti.textContent = p.city;
                         tip.appendChild(tb);
                         tip.appendChild(ti);
                         pin.appendChild(tip);
@@ -3639,7 +3659,7 @@
                             el.setAttribute("aria-pressed", n === i ? "true" : "false");
                         });
                         if (cardState) cardState.textContent = p.state;
-                        if (cardCities) cardCities.textContent = p.cities;
+                        if (cardCities) cardCities.textContent = p.city;
 
                         // keep the chosen chip in view on a phone's scrolling rail
                         if (byUser && chips[i] && chips[i].scrollIntoView) {
