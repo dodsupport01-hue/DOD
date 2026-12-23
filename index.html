@@ -2862,20 +2862,13 @@
                     filter: drop-shadow(0 18px 26px rgba(13, 60, 110, 0.18));
                 }
 
-                /* ── pins ─────────────────────────────────────────────────────
-                   --x / --y are the coordinates of the kiosk's base, in % of the
-                   map box. The button is a zero-size anchor point; everything is
-                   drawn around it, so the machine stands on its city. */
+                /* ── location markers ─────────────────────────────────────── */
                 .pr-pin {
                     position: absolute;
                     left: var(--x);
                     top: var(--y);
                     width: 0;
                     height: 0;
-                    /* --mw is the kiosk's drawn width; --mh follows from the
-                       132x279 artwork and is what the name tag clears */
-                    --mw: 34px;
-                    --mh: calc(var(--mw) * 279 / 132);
                     padding: 0;
                     border: 0;
                     background: none;
@@ -2897,23 +2890,19 @@
                 .pr-pin:focus {
                     outline: none;
                 }
-                .pr-pin:focus-visible .pr-mark {
-                    outline: 3px solid #1273cf;
-                    outline-offset: 3px;
-                    border-radius: 4px;
-                }
-
-                /* ground contact: a soft ellipse so the kiosk sits on the land */
-                .pr-pin-shadow {
+                .pr-pin-dot {
                     position: absolute;
                     left: 50%;
-                    bottom: -3px;
-                    width: 30px;
-                    height: 9px;
-                    transform: translateX(-50%);
+                    bottom: 0;
+                    width: 10px;
+                    height: 10px;
+                    margin-left: -5px;
+                    margin-bottom: -5px;
                     border-radius: 50%;
-                    background: radial-gradient(ellipse, rgba(9, 40, 74, 0.45) 0%, rgba(9, 40, 74, 0) 70%);
-                    transition: width 0.25s ease, opacity 0.25s ease;
+                    border: 2px solid #fff;
+                    background: #1273cf;
+                    box-shadow: 0 1px 6px rgba(12, 42, 74, 0.4);
+                    transition: transform 0.2s ease, background 0.2s ease;
                 }
                 /* radar ping on the exact coordinate */
                 .pr-pin-ring,
@@ -2955,31 +2944,11 @@
                     }
                 }
 
-                /* the kiosk itself is the marker */
-                .pr-mark {
-                    position: absolute;
-                    left: 50%;
-                    bottom: 2px;
-                    width: var(--mw);
-                    /* the global `img { max-width: 100% }` resolves against the
-                       zero-width pin and would collapse the kiosk to nothing */
-                    max-width: none;
-                    height: auto;
-                    display: block;
-                    transform: translateX(-50%);
-                    transform-origin: 50% 100%;
-                    filter: drop-shadow(0 5px 7px rgba(12, 42, 74, 0.35));
-                    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease;
-                }
-                .pr-pin:hover .pr-mark,
-                .pr-pin.is-active .pr-mark {
-                    transform: translateX(-50%) scale(1.28) translateY(-2px);
-                    filter: drop-shadow(0 10px 14px rgba(12, 42, 74, 0.45));
-                }
-                .pr-pin:hover .pr-pin-shadow,
-                .pr-pin.is-active .pr-pin-shadow {
-                    width: 40px;
-                    opacity: 0.85;
+                .pr-pin:hover .pr-pin-dot,
+                .pr-pin:focus-visible .pr-pin-dot,
+                .pr-pin.is-active .pr-pin-dot {
+                    transform: scale(1.45);
+                    background: #0b5cad;
                 }
                 .pr-pin.is-active {
                     z-index: 6;
@@ -2989,12 +2958,11 @@
                     background: rgba(11, 92, 173, 0.24);
                 }
 
-                /* floating name tag above the kiosk */
+                /* floating state and city label */
                 .pr-tip {
                     position: absolute;
                     left: 50%;
-                    /* clear the kiosk, including the lift it gets when active */
-                    bottom: calc(var(--mh) + 10px);
+                    bottom: 16px;
                     transform: translate(-50%, 6px);
                     display: block;
                     white-space: nowrap;
@@ -3046,7 +3014,7 @@
                     line-height: 1.3;
                 }
 
-                /* entrance: kiosks drop onto the map, one after another */
+                /* location markers appear on the map one after another */
                 .pr-has-pins .pr-pin {
                     animation: pr-drop 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.15) backwards;
                     animation-delay: var(--d, 0s);
@@ -3113,13 +3081,6 @@
                     gap: 0.85rem;
                     position: relative;
                     z-index: 1;
-                }
-                .pr-card-img {
-                    flex: 0 0 auto;
-                    width: 40px;
-                    height: 84px;
-                    object-fit: contain;
-                    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
                 }
                 .pr-card-live {
                     display: inline-flex;
@@ -3386,11 +3347,8 @@
                     .pr-pin {
                         --mw: 27px;
                     }
-                    .pr-pin-shadow {
-                        width: 22px;
-                    }
                     /* tags follow the finger, not the cursor — only the selected
-                       kiosk shows one, so they never pile up on a small map */
+                       city shows one, so they never pile up on a small map */
                     .pr-pin:hover .pr-tip {
                         opacity: 0;
                         visibility: hidden;
@@ -3429,7 +3387,6 @@
                     .pr-has-pins .pr-pin {
                         animation: none;
                     }
-                    .pr-mark,
                     .pr-tip,
                     .pr-chip {
                         transition: none;
@@ -3450,14 +3407,14 @@
                             <img
                                 class="pr-map-img"
                                 src="img/india-map.svg"
-                                alt="Map of India showing DOD Smart Health Kiosk locations"
+                                alt="Map of India showing highlighted states and cities"
                                 width="2000"
                                 height="2349"
                                 loading="lazy"
                                 decoding="async"
                                 onerror="document.getElementById('presence').classList.add('pr-no-map');"
                             />
-                            <!-- kiosk markers are built from the list below -->
+                            <!-- city markers are built from the list below -->
                         </div>
 
                     </div>
@@ -3465,7 +3422,6 @@
                     <!-- <aside class="pr-side">
                         <div class="pr-card" id="prCard">
                             <div class="pr-card-top">
-                                <img class="pr-card-img" src="img/kiosk-marker.webp" alt="" aria-hidden="true" width="132" height="279" loading="lazy" decoding="async" />
                                 <div>
                                     <span class="pr-card-live">Live now</span>
                                     <h3 id="prCardState">Delhi</h3>
@@ -3559,8 +3515,6 @@
                     // Hover-to-preview only where there is a real cursor.
                     var fine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : false;
 
-                    var MARK = '<img class="pr-mark" src="img/kiosk-marker.webp" alt="" aria-hidden="true" width="132" height="279" loading="lazy" decoding="async">';
-
                     var places = Array.prototype.map.call(items, function (li) {
                         return {
                             state: li.querySelector("b").textContent.trim(),
@@ -3592,8 +3546,8 @@
                         pin.style.setProperty("--x", p.x + "%");
                         pin.style.setProperty("--y", p.y + "%");
                         pin.style.setProperty("--d", i * 0.12 + "s");
-                        pin.setAttribute("aria-label", "DOD Smart Health Kiosk in " + p.city + ", " + p.state);
-                        pin.innerHTML = '<span class="pr-pin-ring"></span><span class="pr-pin-shadow"></span>' + MARK;
+                        pin.setAttribute("aria-label", p.city + ", " + p.state);
+                        pin.innerHTML = '<span class="pr-pin-ring"></span><span class="pr-pin-dot"></span>';
 
                         // Label text is set as text, never as markup.
                         var tip = document.createElement("span");
