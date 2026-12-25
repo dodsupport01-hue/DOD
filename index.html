@@ -766,6 +766,7 @@
                     <li><a href="#howto" class="nav-link">Steps</a></li>
                     <li><a href="#gallery-view" class="nav-link">Gallery</a></li>
                     <li><a href="#presence" class="nav-link">Presence</a></li>
+                    <li><a href="#government-appreciation" class="nav-link">Appreciation</a></li>
                     <li><a href="#reviews" class="nav-link">Reviews</a></li>
                     <li><a href="#videos" class="nav-link">Videos</a></li>
                     <li><a href="#about" class="nav-link">About</a></li>
@@ -2806,9 +2807,6 @@
                     position: relative;
                     border-radius: 26px;
                     padding: 1rem 1rem 0.5rem;
-                    background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(233, 243, 253, 0.6) 100%);
-                    border: 1px solid rgba(255, 255, 255, 0.9);
-                    box-shadow: 0 24px 60px -30px rgba(13, 55, 97, 0.45), 0 2px 10px rgba(13, 55, 97, 0.05);
                     overflow: hidden;
                 }
                 /* faint graph paper + a glow behind the landmass */
@@ -2989,13 +2987,7 @@
                     letter-spacing: 0.12em;
                     text-transform: uppercase;
                 }
-                .pr-state-panel {
-                    min-width: 0;
-                    padding: 1rem;
-                    border: 1px solid #dfeaf5;
-                    border-radius: 16px;
-                    background: rgba(255, 255, 255, 0.76);
-                }
+
                 .pr-card-tags {
                     position: relative;
                     z-index: 1;
@@ -3290,35 +3282,22 @@
                 <div class="pr-stage">
                     <div class="pr-mapwrap">
                         <div class="pr-map" id="prMap" aria-label="Map of India with highlighted DOD presence states"></div>
-                        <div class="pr-map-legend">
-                            <span aria-hidden="true"></span>
-                            Highlighted states have DOD kiosk presence
-                        </div>
-                        <p class="pr-map-credit">State boundaries: <a href="https://github.com/datameet/maps" target="_blank" rel="noopener noreferrer">DataMeet maps</a> (MIT)</p>
                     </div>
 
                     <aside class="pr-side" aria-label="DOD kiosk network details">
                         <div class="pr-card" id="prCard">
                             <div class="pr-card-top">
                                 <div class="pr-card-copy">
-                                    <span class="pr-card-label">DOD Smart Health Kiosk</span>
                                     <h3 id="prCardState">Delhi</h3>
                                     <span class="pr-card-city-label">Cities served</span>
                                     <p class="pr-card-cities" id="prCardCities">Delhi</p>
                                 </div>
                                 <img class="pr-card-img" src="img/kiosk-marker.webp" alt="DOD Smart Health Kiosk machine" width="132" height="279" loading="lazy" decoding="async" />
                             </div>
-                            <div class="pr-card-tags">
-                                <span>24&#215;7 open</span>
-                                <span>Live doctor</span>
-                                <span>Instant report</span>
-                            </div>
+
                         </div>
 
-                        <div class="pr-state-panel">
-                            <h3 class="pr-states-heading">Explore active states</h3>
-                            <ul class="pr-rail" id="prRail" aria-label="Select a state"></ul>
-                        </div>
+
 
                         <ul class="pr-feats">
                             <li>
@@ -3509,6 +3488,300 @@
                         });
                 })();
             </script>
+        </section>
+
+        <section class="ga-section" id="government-appreciation" aria-labelledby="ga-heading">
+            <style>
+                .ga-section {
+                    position: relative;
+                    overflow: hidden;
+                    padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+                    color: #f7f5ef;
+                    background:
+                        radial-gradient(ellipse at 12% 0%, rgba(201, 160, 83, 0.16), transparent 38%),
+                        radial-gradient(ellipse at 95% 100%, rgba(60, 128, 180, 0.18), transparent 42%),
+                        #081b31;
+                }
+                .ga-section::before {
+                    position: absolute;
+                    inset: 0;
+                    background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+                    background-size: 46px 46px;
+                    content: "";
+                    mask-image: linear-gradient(to bottom right, #000, transparent 76%);
+                    pointer-events: none;
+                }
+                .ga-inner {
+                    position: relative;
+                    z-index: 1;
+                    max-width: 1220px;
+                    margin: 0 auto;
+                }
+                .ga-header {
+                    max-width: 700px;
+                    margin: 0 auto clamp(2rem, 4vw, 3.25rem);
+                    text-align: center;
+                }
+                .ga-eyebrow {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.65rem;
+                    margin-bottom: 0.85rem;
+                    color: #e4c27e;
+                    font-size: 0.72rem;
+                    font-weight: 800;
+                    letter-spacing: 0.2em;
+                    text-transform: uppercase;
+                }
+                .ga-eyebrow::before,
+                .ga-eyebrow::after {
+                    width: 24px;
+                    height: 1px;
+                    background: currentColor;
+                    content: "";
+                    opacity: 0.7;
+                }
+                .ga-heading {
+                    margin: 0 0 0.8rem;
+                    color: #fff;
+                    font-size: clamp(2rem, 4.5vw, 3.35rem);
+                    font-weight: 800;
+                    letter-spacing: -0.035em;
+                    line-height: 1.1;
+                }
+                .ga-heading em {
+                    color: #e4c27e;
+                    font-style: normal;
+                }
+                .ga-intro {
+                    max-width: 610px;
+                    margin: 0 auto;
+                    color: #b7c8d8;
+                    font-size: clamp(0.94rem, 1.5vw, 1.05rem);
+                    line-height: 1.75;
+                }
+                .ga-grid {
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    grid-auto-rows: minmax(220px, auto);
+                    gap: 1rem;
+                }
+                .ga-card {
+                    display: flex;
+                    min-width: 0;
+                    flex-direction: column;
+                    overflow: hidden;
+                    border: 1px solid rgba(228, 194, 126, 0.22);
+                    border-radius: 17px;
+                    background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+                    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
+                    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+                }
+                .ga-card:hover {
+                    transform: translateY(-4px);
+                    border-color: rgba(228, 194, 126, 0.58);
+                    box-shadow: 0 22px 42px rgba(0, 0, 0, 0.27);
+                }
+                .ga-card--feature {
+                    grid-row: span 2;
+                }
+                .ga-photo {
+                    position: relative;
+                    display: block;
+                    overflow: hidden;
+                    aspect-ratio: 16 / 9;
+                    background: #102a45;
+                }
+                .ga-card--feature .ga-photo {
+                    flex: 1;
+                    min-height: 260px;
+                    aspect-ratio: 1122 / 1402;
+                }
+                .ga-photo::after {
+                    position: absolute;
+                    inset: 35% 0 0;
+                    background: linear-gradient(transparent, rgba(4, 17, 31, 0.56));
+                    content: "";
+                    opacity: 0.72;
+                    transition: opacity 0.25s ease;
+                }
+                .ga-photo img {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+                }
+                .ga-card--feature .ga-photo img {
+                    object-position: center 24%;
+                }
+                .ga-card:hover .ga-photo img {
+                    transform: scale(1.045);
+                }
+                .ga-view {
+                    position: absolute;
+                    right: 0.8rem;
+                    bottom: 0.75rem;
+                    z-index: 1;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.35rem;
+                    padding: 0.42rem 0.65rem;
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    border-radius: 999px;
+                    color: #fff;
+                    background: rgba(4, 17, 31, 0.55);
+                    font-size: 0.7rem;
+                    font-weight: 700;
+                    backdrop-filter: blur(8px);
+                }
+                .ga-view svg {
+                    width: 13px;
+                    height: 13px;
+                    fill: none;
+                    stroke: currentColor;
+                    stroke-linecap: round;
+                    stroke-linejoin: round;
+                    stroke-width: 1.8;
+                }
+                .ga-card-copy {
+                    padding: 1rem 1.05rem 1.15rem;
+                }
+                .ga-region {
+                    display: block;
+                    margin-bottom: 0.45rem;
+                    color: #e4c27e;
+                    font-size: 0.63rem;
+                    font-weight: 800;
+                    letter-spacing: 0.13em;
+                    line-height: 1.4;
+                    text-transform: uppercase;
+                }
+                .ga-card h3 {
+                    margin: 0 0 0.4rem;
+                    color: #fff;
+                    font-size: clamp(1rem, 1.4vw, 1.12rem);
+                    font-weight: 750;
+                    line-height: 1.35;
+                }
+                .ga-card p {
+                    margin: 0;
+                    color: #b7c8d8;
+                    font-size: 0.82rem;
+                    line-height: 1.55;
+                }
+                @media (max-width: 900px) {
+                    .ga-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        grid-auto-rows: auto;
+                    }
+                    .ga-card--feature {
+                        grid-row: auto;
+                    }
+                    .ga-card--feature .ga-photo {
+                        flex: initial;
+                        min-height: 0;
+                    }
+                }
+                @media (max-width: 560px) {
+                    .ga-section {
+                        padding-right: 1rem;
+                        padding-left: 1rem;
+                    }
+                    .ga-grid {
+                        grid-template-columns: minmax(0, 1fr);
+                        gap: 0.9rem;
+                    }
+                    .ga-card-copy {
+                        padding: 0.9rem 1rem 1.05rem;
+                    }
+                    .ga-card h3 {
+                        font-size: 1.05rem;
+                    }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .ga-card,
+                    .ga-photo img,
+                    .ga-photo::after {
+                        transition: none;
+                    }
+                }
+            </style>
+            <div class="ga-inner">
+                <header class="ga-header">
+                    <span class="ga-eyebrow">Government Engagement</span>
+                    <h2 class="ga-heading" id="ga-heading">Appreciation &amp; <em>Milestones</em></h2>
+                    <p class="ga-intro">A look back at DOD’s conversations, demonstrations and moments of recognition with public leaders across India.</p>
+                </header>
+                <div class="ga-grid">
+                    <article class="ga-card ga-card--feature">
+                        <a class="ga-photo" href="gallery/government-appreciation-uttarakhand-collage.jpeg" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size Uttarakhand appreciation photo">
+                            <img src="gallery/government-appreciation-uttarakhand-collage.jpeg" alt="DOD team with Shri Subodh Uniyal, Honourable Health Minister of Uttarakhand" width="1122" height="1402" loading="lazy" decoding="async">
+                            <span class="ga-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>View photo</span>
+                        </a>
+                        <div class="ga-card-copy">
+                            <span class="ga-region">Uttarakhand · Health</span>
+                            <h3>A moment of appreciation</h3>
+                            <p>DOD with Shri Subodh Uniyal, Honourable Health Minister of Uttarakhand.</p>
+                        </div>
+                    </article>
+                    <article class="ga-card">
+                        <a class="ga-photo" href="gallery/government-appreciation-uttarakhand-kiosk-visit.jpeg" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size DOD kiosk demonstration photo">
+                            <img src="gallery/government-appreciation-uttarakhand-kiosk-visit.jpeg" alt="Shri Subodh Uniyal with the DOD health kiosk and team" width="1600" height="738" loading="lazy" decoding="async">
+                            <span class="ga-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>View photo</span>
+                        </a>
+                        <div class="ga-card-copy">
+                            <span class="ga-region">Uttarakhand · Kiosk visit</span>
+                            <h3>Healthcare, up close</h3>
+                            <p>A DOD kiosk demonstration with Shri Subodh Uniyal.</p>
+                        </div>
+                    </article>
+                    <article class="ga-card">
+                        <a class="ga-photo" href="gallery/government-appreciation-maharashtra.jpeg" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size Maharashtra government engagement photo">
+                            <img src="gallery/government-appreciation-maharashtra.jpeg" alt="DOD government engagement with Shri Eknath Shinde, Deputy Chief Minister of Maharashtra" width="1290" height="716" loading="lazy" decoding="async">
+                            <span class="ga-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>View photo</span>
+                        </a>
+                        <div class="ga-card-copy">
+                            <span class="ga-region">Maharashtra · Government engagement</span>
+                            <h3>Engagement in Maharashtra</h3>
+                            <p>DOD with Shri Eknath Shinde, Honourable Deputy Chief Minister of Maharashtra.</p>
+                        </div>
+                    </article>
+                    <article class="ga-card">
+                        <a class="ga-photo" href="gallery/government-appreciation-uttarakhand-visit.jpeg" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size Uttarakhand health minister visit photo">
+                            <img src="gallery/government-appreciation-uttarakhand-visit.jpeg" alt="DOD team and Shri Subodh Uniyal, Honourable Health Minister of Uttarakhand" width="1290" height="716" loading="lazy" decoding="async">
+                            <span class="ga-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>View photo</span>
+                        </a>
+                        <div class="ga-card-copy">
+                            <span class="ga-region">Uttarakhand · Leadership visit</span>
+                            <h3>Building connections</h3>
+                            <p>Sharing the DOD health kiosk with Uttarakhand’s health leadership.</p>
+                        </div>
+                    </article>
+                    <article class="ga-card">
+                        <a class="ga-photo" href="gallery/government-appreciation-ajay-tamta.jpeg" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size meeting photo with Shri Ajay Tamta">
+                            <img src="gallery/government-appreciation-ajay-tamta.jpeg" alt="DOD meeting and kiosk demonstration with Shri Ajay Tamta, Minister of State for Road Transport and Highways" width="1920" height="1080" loading="lazy" decoding="async">
+                            <span class="ga-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>View photo</span>
+                        </a>
+                        <div class="ga-card-copy">
+                            <span class="ga-region">Government of India · Road transport</span>
+                            <h3>A conversation on access</h3>
+                            <p>DOD with Shri Ajay Tamta, Minister of State for Road Transport and Highways.</p>
+                        </div>
+                    </article>
+                    <article class="ga-card">
+                        <a class="ga-photo" href="gallery/government-appreciation-jharkhand.jpeg" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size Jharkhand healthcare engagement photo">
+                            <img src="gallery/government-appreciation-jharkhand.jpeg" alt="DOD health kiosk demonstration with Dr. Irfan Ansari, Jharkhand Health Minister" width="1920" height="1080" loading="lazy" decoding="async">
+                            <span class="ga-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>View photo</span>
+                        </a>
+                        <div class="ga-card-copy">
+                            <span class="ga-region">Jharkhand · Health</span>
+                            <h3>Healthcare dialogue in Jharkhand</h3>
+                            <p>A DOD kiosk introduction with Dr. Irfan Ansari, Minister of Health, Medical Education and Family Welfare.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
         </section>
 
         <!-- === CUSTOMER VIDEO REVIEWS === -->
