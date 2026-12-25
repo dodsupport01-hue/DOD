@@ -2794,22 +2794,11 @@
                 }
 
                 /* ── stage: map + side panel ── */
-                /* Map on its own by default. The second column is added back
-                   only when the side panel is actually present, so hiding the
-                   panel doesn't leave a reserved empty column beside the map. */
                 .pr-stage {
                     display: grid;
-                    grid-template-columns: 1fr;
-                    gap: 2rem;
+                    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+                    gap: clamp(1.25rem, 3vw, 2.25rem);
                     align-items: start;
-                }
-                .pr-stage:has(.pr-side) {
-                    grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
-                }
-                /* Solo, the map can use more of the width than it does when it
-                   is sharing the row with the detail card. */
-                .pr-stage:not(:has(.pr-side)) .pr-map {
-                    max-width: 660px;
                 }
 
                 /* ── map panel ── */
@@ -2849,203 +2838,79 @@
                     position: relative;
                     z-index: 1;
                     width: 100%;
-                    max-width: 560px;
+                    max-width: 620px;
                     margin: 0 auto;
-                    /* the SVG is 2000x2349 — reserving the box stops layout shift */
-                    aspect-ratio: 2000 / 2349;
+                    aspect-ratio: 800 / 920;
                 }
-                .pr-map-img {
+                .pr-map-svg {
                     display: block;
                     width: 100%;
                     height: 100%;
-                    object-fit: contain;
-                    filter: drop-shadow(0 18px 26px rgba(13, 60, 110, 0.18));
+                    overflow: visible;
+                    filter: drop-shadow(0 16px 18px rgba(13, 60, 110, 0.16));
                 }
 
-                /* ── location markers ─────────────────────────────────────── */
-                .pr-pin {
-                    position: absolute;
-                    left: var(--x);
-                    top: var(--y);
-                    width: 0;
-                    height: 0;
-                    padding: 0;
-                    border: 0;
-                    background: none;
+                .pr-map-svg .pr-state path {
+                    fill: #e7eff8;
+                    stroke: #fff;
+                    stroke-width: 1.5;
+                    stroke-linejoin: round;
+                    vector-effect: non-scaling-stroke;
+                    transition: fill 0.25s ease, filter 0.25s ease;
+                }
+                .pr-map-svg .pr-state.is-covered path {
+                    fill: #8bc2f1;
+                }
+                .pr-map-svg .pr-state.is-covered:hover path,
+                .pr-map-svg .pr-state.is-covered:focus-visible path {
+                    fill: #55a3e6;
+                }
+                .pr-map-svg .pr-state.is-covered.is-active path {
+                    fill: #1676c9;
+                    filter: drop-shadow(0 2px 3px rgba(11, 68, 120, 0.3));
+                }
+                .pr-map-svg .pr-state[tabindex="0"] {
                     cursor: pointer;
-                    color: inherit;
-                    font: inherit;
-                    -webkit-tap-highlight-color: transparent;
-                }
-                /* invisible 46px hit target — comfortable on a phone */
-                .pr-pin::before {
-                    content: "";
-                    position: absolute;
-                    left: 50%;
-                    bottom: 0;
-                    width: 46px;
-                    height: 52px;
-                    transform: translateX(-50%);
-                }
-                .pr-pin:focus {
                     outline: none;
                 }
-                .pr-pin-dot {
-                    position: absolute;
-                    left: 50%;
-                    bottom: 0;
-                    width: 10px;
-                    height: 10px;
-                    margin-left: -5px;
-                    margin-bottom: -5px;
-                    border-radius: 50%;
-                    border: 2px solid #fff;
-                    background: #1273cf;
-                    box-shadow: 0 1px 6px rgba(12, 42, 74, 0.4);
-                    transition: transform 0.2s ease, background 0.2s ease;
+                .pr-map-svg .pr-state.is-covered:focus-visible path {
+                    stroke: #083d70;
+                    stroke-width: 3;
                 }
-                /* radar ping on the exact coordinate */
-                .pr-pin-ring,
-                .pr-pin-ring::after {
-                    position: absolute;
-                    left: 50%;
-                    bottom: 0;
-                    width: 16px;
-                    height: 16px;
-                    margin-left: -8px;
-                    margin-bottom: -8px;
-                    border-radius: 50%;
-                    box-sizing: border-box;
-                }
-                .pr-pin-ring {
-                    border: 2px solid rgba(18, 115, 207, 0.85);
-                    background: rgba(18, 115, 207, 0.16);
-                    animation: pr-ping 2.6s ease-out infinite;
-                    animation-delay: var(--d, 0s);
-                }
-                .pr-pin-ring::after {
-                    content: "";
-                    border: 2px solid rgba(18, 115, 207, 0.5);
-                    animation: pr-ping 2.6s ease-out infinite;
-                    animation-delay: calc(var(--d, 0s) + 0.9s);
-                }
-                @keyframes pr-ping {
-                    0% {
-                        transform: scale(0.5);
-                        opacity: 0.9;
-                    }
-                    70% {
-                        transform: scale(2.6);
-                        opacity: 0;
-                    }
-                    100% {
-                        transform: scale(2.6);
-                        opacity: 0;
-                    }
-                }
-
-                .pr-pin:hover .pr-pin-dot,
-                .pr-pin:focus-visible .pr-pin-dot,
-                .pr-pin.is-active .pr-pin-dot {
-                    transform: scale(1.45);
-                    background: #0b5cad;
-                }
-                .pr-pin.is-active {
-                    z-index: 6;
-                }
-                .pr-pin.is-active .pr-pin-ring {
-                    border-color: #0b5cad;
-                    background: rgba(11, 92, 173, 0.24);
-                }
-
-                /* floating state and city label */
-                .pr-tip {
-                    position: absolute;
-                    left: 50%;
-                    bottom: 16px;
-                    transform: translate(-50%, 6px);
-                    display: block;
-                    white-space: nowrap;
-                    background: #fff;
-                    border: 1px solid #dbe8f6;
-                    border-radius: 10px;
-                    padding: 0.35rem 0.6rem;
-                    box-shadow: 0 10px 24px -10px rgba(11, 52, 94, 0.5);
-                    opacity: 0;
-                    visibility: hidden;
-                    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-                    pointer-events: none;
-                }
-                .pr-tip::after {
-                    content: "";
-                    position: absolute;
-                    left: 50%;
-                    top: 100%;
-                    width: 8px;
-                    height: 8px;
-                    margin-left: -4px;
-                    margin-top: -4px;
-                    background: #fff;
-                    border-right: 1px solid #dbe8f6;
-                    border-bottom: 1px solid #dbe8f6;
-                    transform: rotate(45deg);
-                }
-                .pr-pin:hover .pr-tip,
-                .pr-pin:focus-visible .pr-tip,
-                .pr-pin.is-active .pr-tip {
-                    opacity: 1;
-                    visibility: visible;
-                    transform: translate(-50%, 0);
-                }
-                .pr-tip b {
-                    display: block;
-                    font-size: 0.7rem;
-                    font-weight: 800;
-                    letter-spacing: 0.07em;
-                    text-transform: uppercase;
-                    color: #1268bd;
-                    line-height: 1.25;
-                }
-                .pr-tip i {
-                    display: block;
-                    font-style: normal;
-                    font-size: 0.74rem;
-                    color: #4a5d70;
-                    line-height: 1.3;
-                }
-
-                /* location markers appear on the map one after another */
-                .pr-has-pins .pr-pin {
-                    animation: pr-drop 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.15) backwards;
-                    animation-delay: var(--d, 0s);
-                }
-                @keyframes pr-drop {
-                    from {
-                        opacity: 0;
-                        transform: translateY(-16px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-
-                .pr-hint {
+                .pr-map-legend {
                     position: relative;
                     z-index: 1;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0.55rem;
+                    padding-top: 0.35rem;
+                    color: #536b82;
+                    font-size: 0.78rem;
+                    font-weight: 600;
                     text-align: center;
-                    font-size: 0.76rem;
-                    color: #6f8296;
-                    padding: 0.55rem 0 0.35rem;
                 }
-                .pr-hint svg {
-                    width: 13px;
-                    height: 13px;
-                    vertical-align: -2px;
-                    margin-right: 4px;
-                    stroke: currentColor;
-                    fill: none;
-                    stroke-width: 2;
+                .pr-map-legend span {
+                    width: 11px;
+                    height: 11px;
+                    flex: 0 0 auto;
+                    border: 2px solid #fff;
+                    border-radius: 3px;
+                    background: #1676c9;
+                    box-shadow: 0 1px 5px rgba(13, 60, 110, 0.22);
+                }
+                .pr-map-credit {
+                    position: relative;
+                    z-index: 1;
+                    margin: 0.55rem 0 0;
+                    color: #7a8da0;
+                    font-size: 0.66rem;
+                    text-align: center;
+                }
+                .pr-map-credit a {
+                    color: #426d93;
+                    text-decoration: underline;
+                    text-underline-offset: 2px;
                 }
 
                 /* ── side panel ── */
@@ -3053,6 +2918,7 @@
                     display: flex;
                     flex-direction: column;
                     gap: 1rem;
+                    min-width: 0;
                 }
 
                 /* selected-location card */
@@ -3076,43 +2942,34 @@
                     background: radial-gradient(circle, rgba(88, 178, 255, 0.34) 0%, rgba(88, 178, 255, 0) 70%);
                 }
                 .pr-card-top {
-                    display: flex;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) minmax(115px, 0.8fr);
                     align-items: center;
-                    gap: 0.85rem;
+                    gap: 0.5rem;
                     position: relative;
                     z-index: 1;
                 }
-                .pr-card-live {
+                .pr-card-img {
+                    display: block;
+                    width: 100%;
+                    height: 300px;
+                    object-fit: contain;
+                    object-position: center right;
+                    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28));
+                }
+                .pr-card-label {
                     display: inline-flex;
                     align-items: center;
-                    gap: 0.4rem;
                     font-size: 0.62rem;
                     font-weight: 800;
                     letter-spacing: 0.14em;
                     text-transform: uppercase;
-                    color: #8ff0c4;
+                    color: #9fd0fb;
                     margin-bottom: 0.35rem;
-                }
-                .pr-card-live::before {
-                    content: "";
-                    width: 7px;
-                    height: 7px;
-                    border-radius: 50%;
-                    background: #35d68f;
-                    box-shadow: 0 0 0 0 rgba(53, 214, 143, 0.7);
-                    animation: pr-live 2s ease-out infinite;
-                }
-                @keyframes pr-live {
-                    70% {
-                        box-shadow: 0 0 0 8px rgba(53, 214, 143, 0);
-                    }
-                    100% {
-                        box-shadow: 0 0 0 0 rgba(53, 214, 143, 0);
-                    }
                 }
                 .pr-card h3 {
                     margin: 0 0 0.2rem;
-                    font-size: 1.18rem;
+                    font-size: clamp(1.25rem, 2vw, 1.65rem);
                     font-weight: 800;
                     line-height: 1.2;
                     letter-spacing: -0.01em;
@@ -3122,6 +2979,22 @@
                     font-size: 0.85rem;
                     line-height: 1.5;
                     color: #bcd6ee;
+                }
+                .pr-card-city-label {
+                    display: block;
+                    margin-bottom: 0.2rem;
+                    color: #8fb9df;
+                    font-size: 0.64rem;
+                    font-weight: 800;
+                    letter-spacing: 0.12em;
+                    text-transform: uppercase;
+                }
+                .pr-state-panel {
+                    min-width: 0;
+                    padding: 1rem;
+                    border: 1px solid #dfeaf5;
+                    border-radius: 16px;
+                    background: rgba(255, 255, 255, 0.76);
                 }
                 .pr-card-tags {
                     position: relative;
@@ -3150,6 +3023,12 @@
                     display: flex;
                     flex-wrap: wrap;
                     gap: 0.45rem;
+                }
+                .pr-states-heading {
+                    margin: 0 0 0.7rem;
+                    color: #12314e;
+                    font-size: 0.95rem;
+                    font-weight: 800;
                 }
                 .pr-chip {
                     appearance: none;
@@ -3187,6 +3066,21 @@
                 }
                 .pr-chip.is-active::before {
                     background: #8ff0c4;
+                }
+                .pr-chip-count {
+                    display: inline-grid;
+                    min-width: 1.25rem;
+                    height: 1.25rem;
+                    place-items: center;
+                    border-radius: 999px;
+                    background: #eef4fa;
+                    color: #5a7086;
+                    font-size: 0.65rem;
+                    line-height: 1;
+                }
+                .pr-chip.is-active .pr-chip-count {
+                    background: rgba(255, 255, 255, 0.2);
+                    color: #fff;
                 }
 
                 /* ── feature list ── */
@@ -3266,8 +3160,7 @@
                     margin-top: 0.3rem;
                 }
 
-                /* ── data list: source of truth for the pins, and the fallback
-                      layout if the map image ever fails to load ── */
+                /* ── location source data and map-load fallback ── */
                 .pr-list {
                     list-style: none;
                     margin: 1.75rem 0 0;
@@ -3295,11 +3188,10 @@
                     font-size: 0.9rem;
                     color: #33475b;
                 }
-                /* the rail replaces the list once the map is interactive */
-                .pr-has-pins .pr-list {
+                .pr-map-ready .pr-list {
                     display: none;
                 }
-                /* map image missing: drop the map, keep the plain list */
+                /* map data missing: keep the plain location list */
                 .pr-no-map .pr-mapwrap {
                     display: none;
                 }
@@ -3314,16 +3206,17 @@
                         gap: 1.5rem;
                     }
                     .pr-map {
-                        max-width: 470px;
+                        max-width: 560px;
                     }
                     .pr-side {
                         display: grid;
-                        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                        grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
                         align-items: start;
                     }
                     .pr-feats {
                         display: grid;
-                        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                        grid-column: 1 / -1;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
                     }
                 }
                 @media (max-width: 700px) {
@@ -3344,18 +3237,14 @@
                     .pr-map {
                         max-width: 340px;
                     }
-                    .pr-pin {
-                        --mw: 27px;
+                    .pr-side {
+                        grid-template-columns: minmax(0, 1fr);
                     }
-                    /* tags follow the finger, not the cursor — only the selected
-                       city shows one, so they never pile up on a small map */
-                    .pr-pin:hover .pr-tip {
-                        opacity: 0;
-                        visibility: hidden;
+                    .pr-card-top {
+                        grid-template-columns: minmax(0, 1fr) minmax(110px, 0.65fr);
                     }
-                    .pr-pin.is-active .pr-tip {
-                        opacity: 1;
-                        visibility: visible;
+                    .pr-card-img {
+                        height: 230px;
                     }
                     /* chips scroll sideways instead of wrapping into a wall */
                     .pr-rail {
@@ -3381,13 +3270,10 @@
                 }
 
                 @media (prefers-reduced-motion: reduce) {
-                    .pr-pin-ring,
-                    .pr-pin-ring::after,
-                    .pr-card-live::before,
-                    .pr-has-pins .pr-pin {
+                    .pr-map-svg .pr-state path {
                         animation: none;
+                        transition: none;
                     }
-                    .pr-tip,
                     .pr-chip {
                         transition: none;
                     }
@@ -3403,30 +3289,24 @@
 
                 <div class="pr-stage">
                     <div class="pr-mapwrap">
-                        <div class="pr-map" id="prMap">
-                            <img
-                                class="pr-map-img"
-                                src="img/india-map.svg"
-                                alt="Map of India showing highlighted states and cities"
-                                width="2000"
-                                height="2349"
-                                loading="lazy"
-                                decoding="async"
-                                onerror="document.getElementById('presence').classList.add('pr-no-map');"
-                            />
-                            <!-- city markers are built from the list below -->
+                        <div class="pr-map" id="prMap" aria-label="Map of India with highlighted DOD presence states"></div>
+                        <div class="pr-map-legend">
+                            <span aria-hidden="true"></span>
+                            Highlighted states have DOD kiosk presence
                         </div>
-
+                        <p class="pr-map-credit">State boundaries: <a href="https://github.com/datameet/maps" target="_blank" rel="noopener noreferrer">DataMeet maps</a> (MIT)</p>
                     </div>
 
-                    <!-- <aside class="pr-side">
+                    <aside class="pr-side" aria-label="DOD kiosk network details">
                         <div class="pr-card" id="prCard">
                             <div class="pr-card-top">
-                                <div>
-                                    <span class="pr-card-live">Live now</span>
+                                <div class="pr-card-copy">
+                                    <span class="pr-card-label">DOD Smart Health Kiosk</span>
                                     <h3 id="prCardState">Delhi</h3>
+                                    <span class="pr-card-city-label">Cities served</span>
                                     <p class="pr-card-cities" id="prCardCities">Delhi</p>
                                 </div>
+                                <img class="pr-card-img" src="img/kiosk-marker.webp" alt="DOD Smart Health Kiosk machine" width="132" height="279" loading="lazy" decoding="async" />
                             </div>
                             <div class="pr-card-tags">
                                 <span>24&#215;7 open</span>
@@ -3435,7 +3315,10 @@
                             </div>
                         </div>
 
-                        <ul class="pr-rail" id="prRail"></ul>
+                        <div class="pr-state-panel">
+                            <h3 class="pr-states-heading">Explore active states</h3>
+                            <ul class="pr-rail" id="prRail" aria-label="Select a state"></ul>
+                        </div>
 
                         <ul class="pr-feats">
                             <li>
@@ -3455,7 +3338,7 @@
                                 <div><strong>Records Kept Safe</strong><span>Every visit is saved to your digital health record.</span></div>
                             </li>
                         </ul>
-                    </aside> -->
+                    </aside>
                 </div>
 
                 <ul class="pr-stats">
@@ -3465,39 +3348,37 @@
                     <li><b>24&#215;7</b><span>Always open</span></li>
                 </ul>
 
-                <!-- Edit this list to change the map. data-x / data-y are each
-                     city's marker position in % of the map image. To place a
-                     marker, open the page with ?pins=tune and click the map. -->
+                <!-- This list is the source of truth for the state and city totals. -->
                 <ul class="pr-list" id="prLocations">
-                    <li data-x="30.9" data-y="26.9"><b>Delhi</b><span>Delhi</span></li>
-                    <li data-x="33.5" data-y="28.8"><b>Uttar Pradesh</b><span>Noida</span></li>
-                    <li data-x="43.7" data-y="32.5"><b>Uttar Pradesh</b><span>Lucknow</span></li>
-                    <li data-x="41.0" data-y="34.0"><b>Uttar Pradesh</b><span>Kanpur</span></li>
-                    <li data-x="53.0" data-y="35.5"><b>Uttar Pradesh</b><span>Varanasi</span></li>
-                    <li data-x="29.3" data-y="27.5"><b>Haryana</b><span>Gurugram</span></li>
-                    <li data-x="31.8" data-y="28.7"><b>Haryana</b><span>Faridabad</span></li>
-                    <li data-x="33.0" data-y="24.5"><b>Haryana</b><span>Panipat</span></li>
-                    <li data-x="31.5" data-y="23.0"><b>Haryana</b><span>Karnal</span></li>
-                    <li data-x="37.2" data-y="23.2"><b>Uttarakhand</b><span>Dehradun</span></li>
-                    <li data-x="40.7" data-y="26.2"><b>Uttarakhand</b><span>Haridwar</span></li>
-                    <li data-x="38.8" data-y="25.4"><b>Uttarakhand</b><span>Roorkee</span></li>
-                    <li data-x="25.0" data-y="21.8"><b>Punjab</b><span>Chandigarh</span></li>
-                    <li data-x="19.5" data-y="24.5"><b>Punjab</b><span>Ludhiana</span></li>
-                    <li data-x="13.0" data-y="20.3"><b>Punjab</b><span>Amritsar</span></li>
-                    <li data-x="16.5" data-y="22.3"><b>Punjab</b><span>Jalandhar</span></li>
-                    <li data-x="31.6" data-y="43.9"><b>Madhya Pradesh</b><span>Bhopal</span></li>
-                    <li data-x="24.0" data-y="48.0"><b>Madhya Pradesh</b><span>Indore</span></li>
-                    <li data-x="42.0" data-y="47.0"><b>Madhya Pradesh</b><span>Jabalpur</span></li>
-                    <li data-x="16.1" data-y="57.2"><b>Maharashtra</b><span>Mumbai</span></li>
-                    <li data-x="21.0" data-y="58.0"><b>Maharashtra</b><span>Pune</span></li>
-                    <li data-x="44.0" data-y="55.0"><b>Maharashtra</b><span>Nagpur</span></li>
-                    <li data-x="27.0" data-y="52.0"><b>Maharashtra</b><span>Nashik</span></li>
-                    <li data-x="32.2" data-y="76.6"><b>Karnataka</b><span>Bengaluru</span></li>
-                    <li data-x="27.8" data-y="82.0"><b>Karnataka</b><span>Mysuru</span></li>
-                    <li data-x="20.0" data-y="70.0"><b>Karnataka</b><span>Hubballi</span></li>
-                    <li data-x="48.0" data-y="51.0"><b>Chhattisgarh</b><span>Raipur</span></li>
-                    <li data-x="51.0" data-y="46.0"><b>Chhattisgarh</b><span>Bilaspur</span></li>
-                    <li data-x="44.0" data-y="49.0"><b>Chhattisgarh</b><span>Durg</span></li>
+                    <li><b>Delhi</b><span>Delhi</span></li>
+                    <li><b>Uttar Pradesh</b><span>Noida</span></li>
+                    <li><b>Uttar Pradesh</b><span>Lucknow</span></li>
+                    <li><b>Uttar Pradesh</b><span>Kanpur</span></li>
+                    <li><b>Uttar Pradesh</b><span>Varanasi</span></li>
+                    <li><b>Haryana</b><span>Gurugram</span></li>
+                    <li><b>Haryana</b><span>Faridabad</span></li>
+                    <li><b>Haryana</b><span>Panipat</span></li>
+                    <li><b>Haryana</b><span>Karnal</span></li>
+                    <li><b>Uttarakhand</b><span>Dehradun</span></li>
+                    <li><b>Uttarakhand</b><span>Haridwar</span></li>
+                    <li><b>Uttarakhand</b><span>Roorkee</span></li>
+                    <li><b>Punjab</b><span>Chandigarh</span></li>
+                    <li><b>Punjab</b><span>Ludhiana</span></li>
+                    <li><b>Punjab</b><span>Amritsar</span></li>
+                    <li><b>Punjab</b><span>Jalandhar</span></li>
+                    <li><b>Madhya Pradesh</b><span>Bhopal</span></li>
+                    <li><b>Madhya Pradesh</b><span>Indore</span></li>
+                    <li><b>Madhya Pradesh</b><span>Jabalpur</span></li>
+                    <li><b>Maharashtra</b><span>Mumbai</span></li>
+                    <li><b>Maharashtra</b><span>Pune</span></li>
+                    <li><b>Maharashtra</b><span>Nagpur</span></li>
+                    <li><b>Maharashtra</b><span>Nashik</span></li>
+                    <li><b>Karnataka</b><span>Bengaluru</span></li>
+                    <li><b>Karnataka</b><span>Mysuru</span></li>
+                    <li><b>Karnataka</b><span>Hubballi</span></li>
+                    <li><b>Chhattisgarh</b><span>Raipur</span></li>
+                    <li><b>Chhattisgarh</b><span>Bilaspur</span></li>
+                    <li><b>Chhattisgarh</b><span>Durg</span></li>
                 </ul>
             </div>
 
@@ -3507,155 +3388,125 @@
                     var map = document.getElementById("prMap");
                     var rail = document.getElementById("prRail");
                     var items = sec ? sec.querySelectorAll("#prLocations li") : [];
-                    // Only the map and the location list are required. The side
-                    // panel — chip rail and detail card — is optional: hiding it
-                    // must not take the kiosk markers down with it.
                     if (!sec || !map || !items.length) return;
-
-                    // Hover-to-preview only where there is a real cursor.
-                    var fine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : false;
 
                     var places = Array.prototype.map.call(items, function (li) {
                         return {
                             state: li.querySelector("b").textContent.trim(),
                             city: li.querySelector("span").textContent.trim(),
-                            x: li.dataset.x,
-                            y: li.dataset.y,
                         };
                     });
-
-                    var stateTotal = places.reduce(function (states, p) {
-                        if (states.indexOf(p.state) === -1) states.push(p.state);
-                        return states;
-                    }, []).length;
+                    var states = [];
+                    places.forEach(function (place) {
+                        var state = states.filter(function (entry) { return entry.name === place.state; })[0];
+                        if (!state) {
+                            state = { name: place.state, cities: [] };
+                            states.push(state);
+                        }
+                        state.cities.push(place.city);
+                    });
                     var elStates = document.getElementById("prStatStates");
                     var elCities = document.getElementById("prStatCities");
-                    if (elStates) elStates.textContent = stateTotal;
+                    if (elStates) elStates.textContent = states.length;
                     if (elCities) elCities.textContent = places.length;
 
-                    var pins = [];
+                    var regions = [];
                     var chips = [];
-                    var pinFrag = document.createDocumentFragment();
                     var railFrag = document.createDocumentFragment();
+                    var cardState = document.getElementById("prCardState");
+                    var cardCities = document.getElementById("prCardCities");
+                    var current = -1;
 
-                    places.forEach(function (p, i) {
-                        // ── map marker ──
-                        var pin = document.createElement("button");
-                        pin.type = "button";
-                        pin.className = "pr-pin";
-                        pin.style.setProperty("--x", p.x + "%");
-                        pin.style.setProperty("--y", p.y + "%");
-                        pin.style.setProperty("--d", i * 0.12 + "s");
-                        pin.setAttribute("aria-label", p.city + ", " + p.state);
-                        pin.innerHTML = '<span class="pr-pin-ring"></span><span class="pr-pin-dot"></span>';
-
-                        // Label text is set as text, never as markup.
-                        var tip = document.createElement("span");
-                        tip.className = "pr-tip";
-                        var tb = document.createElement("b");
-                        tb.textContent = p.state;
-                        var ti = document.createElement("i");
-                        ti.textContent = p.city;
-                        tip.appendChild(tb);
-                        tip.appendChild(ti);
-                        pin.appendChild(tip);
-
-                        pin.addEventListener("click", function () { select(i, true); });
-                        pin.addEventListener("mouseenter", function () { if (fine) select(i, true); });
-                        pin.addEventListener("keydown", onKey);
-                        pinFrag.appendChild(pin);
-                        pins.push(pin);
-
-                        // ── chip (only when the rail is on the page) ──
-                        if (!rail) return;
+                    states.forEach(function (state, i) {
                         var li = document.createElement("li");
                         var chip = document.createElement("button");
                         chip.type = "button";
                         chip.className = "pr-chip";
-                        chip.textContent = p.state;
+                        chip.setAttribute("aria-label", state.name + ", " + state.cities.length + " cities");
                         chip.setAttribute("aria-pressed", "false");
                         chip.addEventListener("click", function () { select(i, true); });
+                        var name = document.createElement("span");
+                        name.textContent = state.name;
+                        var count = document.createElement("span");
+                        count.className = "pr-chip-count";
+                        count.textContent = state.cities.length;
+                        chip.appendChild(name);
+                        chip.appendChild(count);
                         li.appendChild(chip);
                         railFrag.appendChild(li);
                         chips.push(chip);
                     });
 
-                    map.appendChild(pinFrag);
                     if (rail) rail.appendChild(railFrag);
-                    sec.classList.add("pr-has-pins");
-
-                    var cardState = document.getElementById("prCardState");
-                    var cardCities = document.getElementById("prCardCities");
-                    var cur = -1;
-                    var locked = false; // stop auto-cycling once the visitor takes over
-                    var timer = null;
-
-                    function onKey(e) {
-                        var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-                        if (!d) return;
-                        e.preventDefault();
-                        var n = (cur + d + places.length) % places.length;
-                        select(n, true);
-                        pins[n].focus();
-                    }
 
                     function select(i, byUser) {
-                        if (i === cur) return;
-                        if (byUser) {
-                            locked = true;
-                            if (timer) { clearInterval(timer); timer = null; }
-                        }
-                        cur = i;
-                        var p = places[i];
-                        pins.forEach(function (el, n) { el.classList.toggle("is-active", n === i); });
+                        if (i === current) return;
+                        current = i;
+                        var state = states[i];
+                        regions.forEach(function (el, n) {
+                            el.classList.toggle("is-active", n === i);
+                            el.setAttribute("aria-pressed", n === i ? "true" : "false");
+                        });
                         chips.forEach(function (el, n) {
                             el.classList.toggle("is-active", n === i);
                             el.setAttribute("aria-pressed", n === i ? "true" : "false");
                         });
-                        if (cardState) cardState.textContent = p.state;
-                        if (cardCities) cardCities.textContent = p.city;
-
-                        // keep the chosen chip in view on a phone's scrolling rail
+                        if (cardState) cardState.textContent = state.name;
+                        if (cardCities) cardCities.textContent = state.cities.join(", ");
                         if (byUser && chips[i] && chips[i].scrollIntoView) {
                             chips[i].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
                         }
                     }
 
-                    select(0, false);
+                    function onRegionKey(e, index) {
+                        var direction = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                        if (direction) {
+                            e.preventDefault();
+                            var next = (index + direction + states.length) % states.length;
+                            select(next, true);
+                            regions[next].focus();
+                        } else if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            select(index, true);
+                        }
+                    }
 
-                    // Gentle auto-tour while the section is on screen, so the map
-                    // shows what it does before anyone touches it. It stops for
-                    // good at the first click, and never starts if the visitor
-                    // asked for reduced motion.
-                    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                    if (!calm && "IntersectionObserver" in window) {
-                        new IntersectionObserver(function (entries) {
-                            entries.forEach(function (en) {
-                                if (locked) return;
-                                if (en.isIntersecting && !timer) {
-                                    timer = setInterval(function () {
-                                        select((cur + 1) % places.length, false);
-                                    }, 2800);
-                                } else if (!en.isIntersecting && timer) {
-                                    clearInterval(timer);
-                                    timer = null;
-                                }
+                    fetch("img/india-states.svg")
+                        .then(function (response) {
+                            if (!response.ok) throw new Error("India state map request failed: " + response.status);
+                            return response.text();
+                        })
+                        .then(function (source) {
+                            var parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+                            if (parsed.querySelector("parsererror")) throw new Error("India state map SVG could not be parsed.");
+                            var svg = document.importNode(parsed.documentElement, true);
+                            svg.classList.add("pr-map-svg");
+                            var mapRegions = svg.querySelectorAll(".pr-state.is-covered");
+                            if (!mapRegions.length) throw new Error("India state map has no highlighted states.");
+
+                            map.appendChild(svg);
+                            mapRegions.forEach(function (region) {
+                                var index = states.map(function (state) { return state.name; }).indexOf(region.dataset.state);
+                                if (index < 0) return;
+                                region.setAttribute("tabindex", "0");
+                                region.setAttribute("role", "button");
+                                region.setAttribute("aria-label", states[index].name + ": " + states[index].cities.join(", "));
+                                region.setAttribute("aria-pressed", "false");
+                                region.addEventListener("mouseenter", function () { select(index, false); });
+                                region.addEventListener("focus", function () { select(index, false); });
+                                region.addEventListener("click", function () { select(index, true); });
+                                region.addEventListener("keydown", function (e) { onRegionKey(e, index); });
+                                regions[index] = region;
                             });
-                        }, { threshold: 0.35 }).observe(map);
-                    }
 
-                    // Pin-placing helper: open the page with ?pins=tune and click a
-                    // spot on the map — the console prints the data-x / data-y for
-                    // that point, ready to paste into the list above.
-                    if (window.location.search.indexOf("pins=tune") > -1) {
-                        map.style.cursor = "crosshair";
-                        map.addEventListener("click", function (e) {
-                            var box = map.getBoundingClientRect();
-                            var x = (((e.clientX - box.left) / box.width) * 100).toFixed(1);
-                            var y = (((e.clientY - box.top) / box.height) * 100).toFixed(1);
-                            console.log('data-x="' + x + '" data-y="' + y + '"');
+                            if (regions.filter(Boolean).length !== states.length) throw new Error("Some active states are missing from the India map.");
+                            sec.classList.add("pr-map-ready");
+                            select(0, false);
+                        })
+                        .catch(function (error) {
+                            console.error("Could not load the India state map.", error);
+                            sec.classList.add("pr-no-map");
                         });
-                    }
                 })();
             </script>
         </section>
